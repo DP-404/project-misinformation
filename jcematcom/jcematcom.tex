@@ -1,0 +1,979 @@
+%===================================================================================
+% JORNADA CIENTÍFICA ESTUDIANTIL - MATCOM, UH
+%===================================================================================
+% Esta plantilla ha sido diseñada para ser usada en los artículos de la
+% Jornada Científica Estudiantil de MatCom.
+%
+% Por favor, siga las instrucciones de esta plantilla y rellene en las secciones
+% correspondientes.
+%
+% NOTA: Necesitará el archivo 'jcematcom.sty' en la misma carpeta donde esté este
+%       archivo para poder utilizar esta plantilla.
+%===================================================================================
+
+
+
+%===================================================================================
+% region PREÁMBULO
+%-----------------------------------------------------------------------------------
+\documentclass[a4paper,10pt,twocolumn]{article}
+
+%===================================================================================
+% region Paquetes
+%-----------------------------------------------------------------------------------
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{jcematcom}
+\usepackage[utf8]{inputenc}
+\usepackage{listings}
+\usepackage[pdftex]{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+%-----------------------------------------------------------------------------------
+% region Configuración
+%-----------------------------------------------------------------------------------
+\hypersetup{colorlinks,%
+	    citecolor=black,%
+	    filecolor=black,%
+	    linkcolor=black,%
+	    urlcolor=blue}
+
+%===================================================================================
+
+
+
+%===================================================================================
+% region Presentación
+%-----------------------------------------------------------------------------------
+% Título
+%-----------------------------------------------------------------------------------
+\title{
+	Dinámica de la Desinformación \break
+	Un Análisis de la Propagación de Rumores \break
+	y la Efectividad de las Estrategias de Contención
+}
+
+%-----------------------------------------------------------------------------------
+% Autores
+%-----------------------------------------------------------------------------------
+\author{\\
+\name Enrique González González
+	\email \href{mailto:enrique.gonzalez@estudiantes.matcom.uh.cu}
+	{enrique.gonzalez@estudiantes.matcom.uh.cu}
+	\\ \addr Grupo C211
+}
+
+%-----------------------------------------------------------------------------------
+% Tutores
+%-----------------------------------------------------------------------------------
+\tutors{\\
+Nombre Apellido
+}
+
+%-----------------------------------------------------------------------------------
+% Headings
+%-----------------------------------------------------------------------------------
+\jcematcomheading{\the\year}{1-\pageref{end}}{
+	Enrique González González
+}
+
+%-----------------------------------------------------------------------------------
+\ShortHeadings{}{Autores}
+%===================================================================================
+
+
+
+%===================================================================================
+% region DOCUMENTO
+%-----------------------------------------------------------------------------------
+\begin{document}
+
+%-----------------------------------------------------------------------------------
+% NO BORRAR ESTA LINEA!
+%-----------------------------------------------------------------------------------
+\twocolumn[
+%-----------------------------------------------------------------------------------
+
+\maketitle
+
+%===================================================================================
+% region Resumen y Abstract
+%-----------------------------------------------------------------------------------
+\selectlanguage{spanish} % Para producir el documento en Español
+
+%-----------------------------------------------------------------------------------
+% Resumen en Español
+%-----------------------------------------------------------------------------------
+\begin{abstract}
+
+	Este trabajo aplica la modelización matemática al fenómeno de la desinformación,
+	utilizando sistemas de Ecuaciones Diferenciales Ordinarias (EDOs) inspirados en el
+	modelo epidemiológico SIR. El objetivo es analizar la dinámica de la propagación de
+	rumores en una población y evaluar la eficacia de las estrategias de intervención.
+	Se desarrolla el Modelo SIR-O (Olvido) para estudiar la endemicidad de los rumores
+	y el Modelo SIR-D (Desmentido) para simular campañas de contención. Mediante la
+	implementación numérica de estos modelos, se demuestra que solo los rumores que
+	superan un umbral de viralidad ($R^* > 1$) se propagan significativamente, y
+	se cuantifica la inversión mínima necesaria en campañas de desmentido para reducir
+	el pico de propagación, ofreciendo una herramienta predictiva para la gestión de
+	crisis informativas.
+
+\end{abstract}
+
+%-----------------------------------------------------------------------------------
+% English Abstract
+%-----------------------------------------------------------------------------------
+\vspace{0.5cm}
+
+\begin{enabstract}
+
+	This work applies mathematical modeling to the phenomenon of disinformation,
+	using systems of Ordinary Differential Equations (ODEs) inspired by the SIR
+	epidemiological model. The objective is to analyze the dynamics of the spread of
+	rumors in a population and evaluate the effectiveness of intervention strategies.
+	The SIR-O (Forgetting) model is developed to study the endemicity of rumors, and
+	the SIR-D (Debunking) model to simulate containment campaigns. Through the numerical
+	implementation of these models, it is demonstrated that only rumors that exceed a
+	virality threshold ($R^* > 1$) spread significantly, and the minimum investment
+	needed in debunking campaigns to reduce the peak of spread is quantified, offering a
+	predictive tool for crisis news management.
+
+\end{enabstract}
+
+%-----------------------------------------------------------------------------------
+% Palabras clave
+%-----------------------------------------------------------------------------------
+\begin{keywords}
+	Desinformación,
+	Rumor,
+	Propagación,
+	Contención,
+	EDO,
+	SIR,
+	SIRS,
+	Métodos Numéricos,
+\end{keywords}
+
+%-----------------------------------------------------------------------------------
+% Temas
+%-----------------------------------------------------------------------------------
+\begin{topics}
+	Tema
+\end{topics}
+
+
+%-----------------------------------------------------------------------------------
+% NO BORRAR ESTAS LINEAS!
+%-----------------------------------------------------------------------------------
+\vspace{2.8cm}
+]
+%-----------------------------------------------------------------------------------
+
+\clearpage
+
+%===================================================================================
+
+%===================================================================================
+% region Resumen Extendido
+%-----------------------------------------------------------------------------------
+\label{sec:intro}
+%-----------------------------------------------------------------------------------
+\section{Introducción y Contexto}
+
+\subsection{El Problema de la Desinformación: Definición y relevancia social actual}
+
+La desinformación se refiere a la difusión de información falsa o engañosa, que
+puede ser intencionada o no, y que afecta la forma en que la sociedad percibe
+diversos temas. En la era digital, la propagación de la desinformación ha alcanzado
+niveles alarmantes, especialmente a través de plataformas de redes sociales y
+aplicaciones de mensajería instantánea. Este fenómeno no solo afecta la percepción
+pública sobre temas críticos como la política, la salud y la seguridad, sino que
+también puede tener consecuencias significativas en el comportamiento social y la
+cohesión comunitaria.
+
+Según diversas investigaciones, un importante porcentaje de adultos ha encontrado 
+desinformación en las redes sociales, lo que pone de relieve la necesidad urgente
+de  abordar este problema y comprender su dinámica. Los efectos de la desinformación
+pueden variar, incluyendo la polarización de opiniones, la desconfianza en
+instituciones y la manipulación de diversas narrativas. Por lo tanto, es crucial 
+desarrollar un enfoque multifacético que permita analizar la propagación de rumores
+y estrategias eficaces para su contención.
+
+\subsection{Modelización Matemática: Uso de modelos de flujo para fenómenos sociales}
+
+La modelización matemática se ha utilizado eficazmente para describir y predecir
+fenómenos complejos en diversas disciplinas. Ejemplos de esto se encuentran en la 
+epidemiología, donde se modela la propagación de enfermedades, y en la economía,
+donde se estudian patrones de consumo. Es en este contexto donde las Ecuaciones
+Diferenciales Ordinarias (EDOs) se presentan como herramientas idóneas para modelar
+la propagación de la desinformación. Al comparar este fenómeno con la difusión de
+virus, podemos observar cómo los rumores y la desinformación se propagan de persona
+a persona, siguiendo patrones similares a los contagios. 
+
+Utilizando un enfoque de modelización de flujo, podemos describir la dinámica del
+proceso de propagación. Es decir, caracterizaremos la evolución de diferentes grupos
+dentro de una población en función del tiempo, dividiéndolos en individuos
+susceptibles, propagadores y conocedores. Este enfoque permite entender mejor cómo y
+por qué ciertos rumores se propagan más que otros.
+
+\subsection{Objetivos del Estudio}
+
+Los objetivos de este estudio son los siguientes:
+\begin{itemize}
+    \item Desarrollar modelos matemáticos basados en EDOs para la propagación de
+	rumores en diversas dinámicas sociales. 
+    \item Analizar el umbral de viralidad $R^*$, que determina si un
+	rumor se propagará en la población o se extinguirá. 
+    \item Evaluar diversas estrategias de contención, específicamente campañas de
+	desmentido, para reducir la propagación de la desinformación. 
+    \item Aplicar métodos numéricos para simular los modelos desarrollados y
+	obtener resultados predictivos. 
+\end{itemize}
+
+%-----------------------------------------------------------------------------------
+
+\section{El Modelo SIR Básico de Propagación de Rumores}
+\subsection{Definición de Compartimentos: S, I y R}
+El modelo SIR constituye una de las aproximaciones más utilizadas para describir la
+dinámica de propagación de epidemias en una población. En este caso lo emplearemos
+para analizar la propagación de rumores. Se basa en la división de la población en
+tres categorías o compartimentos, que son fundamentales para entender cómo se
+produce la difusión de información, tanto veraz como falsa. Los compartimentos son:
+
+\begin{itemize}
+    \item \textbf{S (Susceptibles)}: Este grupo está compuesto por individuos que
+	aún no han estado expuestos al rumor o a la desinformación. Los susceptibles
+	son potencialmente influenciables, lo que significa que tienen el riesgo de 
+    convertirse en propagadores si entran en contacto con aquellos que ya están
+	propagando el rumor. La cantidad de susceptibles puede disminuir a medida que más
+	individuos se convierten en propagadores.
+    \item \textbf{I (Infectados/Propagadores)}: Los individuos en este grupo han
+	adoptado el rumor y están activamente difundiendo esa información. Su influencia
+	se mide por su capacidad para interactuar con los susceptibles. La propagación del
+	rumor depende en gran medida de la tasa a la cual los propagadores logran convencer
+	a los susceptibles de que el rumor es verídico. Por tanto, el número de 
+    propagadores puede incrementar o decrecer en función de la efectividad de la
+	difusión y de la tasa de olvido.
+    \item \textbf{R (Recuperados/Conocedores)}: Este grupo está formado por individuos
+	que, tras haber sido expuestos al rumor, han llegado a conocer su falsedad o
+	simplemente han decidido no participar más en su difusión. Los retirados ya no son 
+	susceptibles de ser convencidos por los propagadores, lo que les otorga un rol
+	crucial en la estabilización del rumor en la población. A medida que crece la
+	cantidad de conocedores, la capacidad de propagación del rumor se ve directamente 
+    amenazada.
+\end{itemize}
+
+La dinámica entre estos compartimentos es clave para comprender el proceso de
+difusión de la desinformación. La interacción de estos grupos induce cambios en la 
+población a lo largo del tiempo, permitiendo una análisis más profundo de cómo y por
+qué ciertos rumores se propagan más rápidamente que otros.
+
+\subsection{Formulación de las EDOs para SIR}
+
+Para modelar la dinámica de propagación de rumores, utilizamos un conjunto de EDOs
+que describen cómo los individuos en cada compartimento se interrelacionan. Las
+ecuaciones básicas del modelo SIR son las siguientes:
+
+\[
+	\begin{aligned}
+		\frac{dS}{dt} &= -\beta S I \\
+		\frac{dI}{dt} &= \beta S I - \gamma I \\
+		\frac{dR}{dt} &= \gamma I
+	\end{aligned}
+\]
+
+En estas ecuaciones:
+
+\begin{itemize}
+	\item $S$ es el número de individuos susceptibles, que se reduce a medida que se
+	convierten en propagadores.
+	\item $I$ es el número de individuos propagadores, que incrementa cuando los
+	susceptibles se ven influenciados.
+	\item $R$ es el número de individuos conocedores, que aumenta a medida
+	que los propagadores dejan de difundir el rumor.
+\end{itemize}
+
+Los parámetros que definen las interacciones son:
+
+\begin{itemize}
+	\item $\beta$ es la tasa de propagación del rumor. Este parámetro representa la
+	probabilidad de que un individuo susceptible entre en contacto con un propagador y,
+	como resultado, adopte el rumor. Un valor elevado de $\beta$ implica que la 
+	comunicación entre estos grupos es eficaz y frecuente, incrementando así la
+	velocidad de propagación del rumor.
+	\item $\gamma$ es la tasa de olvido o abandono. Este parámetro representa la
+	velocidad a la que los propagadores dejan de difundir el rumor y pasan a convertirse
+	en conocedores. Un valor alto de $\gamma$ indica que los individuos se diluyen
+	rápidamente del grupo de propagadores, lo que puede deberse al desinterés o al
+	descubrimiento de la falsedad del rumor.
+\end{itemize}
+
+La combinación de estos factores y parámetros determina la evolución del modelo y
+permite simular la propagación del rumor a lo largo del tiempo, brindando
+herramientas valiosas para predecir los patrones de difusión. Por lo tanto, al
+analizar estos parámetros, podemos identificar puntos de intervención potenciales
+para contener la propagación de rumores.
+
+\begin{figure}[ht!]
+	\center
+	\includegraphics[width=0.49\textwidth]{SIR.png}
+	\caption{\footnotesize{
+		Modelo SIR de propagación de rumores, $N=1000$, $I_0=1$, $\beta=0.3$, $\gamma=0.1$.
+	}}
+	\label{fig:SIR}
+\end{figure}
+
+\subsection{Análisis del Umbral de Propagación}
+El análisis del umbral de propagación $R^*$ es fundamental para comprender si un
+rumor se propagará en la población. Este número, también conocido como número de
+reproducción básico, se obtiene considerando tanto el número promedio de contactos
+$\kappa$ que un individuo propagador tiene por unidad de tiempo, como la
+transmisibilidad de esos contactos $\tau$.
+
+Para deducir $R^*$, consideremos lo siguiente: supongamos que cada individuo en el
+compartimento de propagadores realiza $\kappa$ contactos adecuados por unidad de
+tiempo. Dado que $\kappa$ es independiente del tamaño de la población, podemos
+inferir que $\frac{\kappa S}{N}$ de esos contactos son con individuos susceptibles,
+donde $N$ es el tamaño total de la población. Si $\tau$ es la fracción de contactos
+que resulta en transmisión, entonces cada individuo propagador infecta, en promedio,
+$\frac{\kappa \tau S}{N}$ individuos susceptibles por unidad de tiempo. Por lo tanto,
+la tasa de infección $\beta$ se puede definir como:
+
+\[
+    \beta = \frac{b}{N}, 
+\]
+
+donde $b = \kappa \tau$. De aquí, podemos establecer que:
+
+\[
+    R^* = \frac{\beta}{\gamma} = \frac{\kappa \tau}{\gamma}
+\]
+
+Esta representación del número de reproducción básico incluye tanto el número de
+contactos posibles como la efectividad de esos contactos en la transmisión. La
+interpretación de $R^*$ sigue siendo crítica:
+
+\begin{itemize}
+	\item \textbf{$R^* > 1$}: Cada individuo propagador genera, en promedio, más de un
+	nuevo propagador. Por lo tanto, el rumor tiene potencial para propagarse de manera
+	exponencial, lo que puede llevar a una situación endémica donde el rumor se mantenga
+	activo en la población.
+	\item \textbf{$R^* < 1$}: Cada propagador genera menos de un nuevo propagador,
+	indicando que el rumor tiende a extinguirse. Un $R^* < 1$ es deseable en el contexto
+	de la desinformación, por lo que las campañas para desmentir rumores deben centrarse
+	en reducir $\beta$ (incrementando $\gamma$ o disminuyendo $\tau$).
+	\item \textbf{$R^* = 1$}: puede ser un punto de equilibrio donde la cantidad de
+	individuos infectados se mantiene constante, lo que puede representar una situación
+	endémica, donde el rumor no se extingue, pero no se expande significativamente.
+\end{itemize}
+
+Comprender el umbral de propagación en términos de $\kappa$ y $\tau$ proporciona una
+perspectiva más rica de cómo las características de la interacción social influyen en
+la propagación de rumores. Este enfoque también permite adaptar las estrategias de
+intervención de manera más efectiva, considerando los aspectos de la transmisibilidad
+y el contacto en la dinámica social.
+
+%-----------------------------------------------------------------------------------
+
+\section{Modelo SIRS: La Endemicidad del Rumor}
+\subsection{Justificación de la Modificación}
+En el modelo SIRS, se introduce una importante modificación al modelo SIR básico que
+permite captar la endemicidad del rumor en la población. El término "endemicidad" se
+refiere a la capacidad de un rumor para mantenerse vivo dentro de una población a lo
+largo del tiempo, incluso a niveles bajos, lo que difiere del modelo SIR estándar en
+el que el rumor tiende a extinguirse. La clave para este cambio es la inclusión de la
+tasa de olvido, denotada como $\delta$. Este parámetro permite que los individuos en
+el compartimento de recuperados $R$ pasen a ser susceptibles $S$. En otras palabras,
+algunas personas que han aprendido sobre la falsedad del rumor pueden olvidarlo,
+permitiendo que sean influenciados nuevamente por otros propagadores.
+
+Este fenómeno refleja cómo los rumores pueden revivir en una población dependiendo de
+la memoria social y la naturaleza efímera de la información en nuestra sociedad. La
+introducción de $\delta$ es esencial para modelar la dinámica de la desinformación,
+ya que muchos rumores pueden resurgir cuando el contexto cambia, nuevas narrativas
+emergen o cuando las personas olvidan la información incorrecta. Esto crea un ciclo
+de regeneración que es importante captar al analizar la propagación de rumores y su
+impacto en la sociedad.
+
+\subsection{Formulación de las EDOs para SIRS}
+La formulación de las EDOs para el modelo SIRS es la siguiente:
+
+\[
+	\begin{aligned}
+		\frac{dS}{dt} &= -\beta S I + \delta R \\
+		\frac{dI}{dt} &= \beta S I - \gamma I \\
+		\frac{dR}{dt} &= \gamma I - \delta R
+	\end{aligned}
+\]
+
+En estas ecuaciones:
+
+\begin{itemize}
+	\item $S$ es el número de individuos susceptibles que pueden ser influenciados
+	por los propagadores.
+	\item $I$ es el número de individuos que están activamente propagando el rumor.
+	\item $R$ es el número de individuos que han sido expuestos al rumor y han 
+	pasado a ser conocedores. Aquí, el término $\delta R$ representa el flujo 
+	de personas que vuelven a ser susceptibles.
+\end{itemize}
+
+\begin{figure}[ht!]
+	\center
+	\includegraphics[width=0.49\textwidth]{SIRS.png}
+	\caption{\footnotesize{
+		Modelo SIRS de propagación de rumores con olvido, $N=1000$, $I_0=1$, $\beta=0.3$,
+		$\gamma=0.1$, $\delta=0.04$.
+	}}
+	\label{fig:SIRS}
+\end{figure}
+
+Estas ecuaciones modelan la interacción entre los compartimentos del sistema y 
+permiten explorar la dinámica completa que ocurre en la población cuando se 
+introduce la posibilidad de que los individuos recuperados regresen a ser 
+susceptibles.
+
+\subsection{Análisis de Resultados Numéricos}
+Para entender las implicaciones de la introducción de $\delta$ en el modelo SIRS, es
+vital realizar simulaciones numéricas que comparen el modelo estándar SIR con el
+modelo SIRS. Los resultados nos permitirán visualizar cómo un rumor que se extingue
+en el modelo SIR puede estabilizarse en un estado endémico en el modelo SIRS.
+
+\begin{enumerate}
+	\item \textbf{Comparación de los dos modelos}: En la simulación, se observan dos 
+	escenarios. En el modelo SIR estándar, cuando los propagadores alcanzan un nivel
+	crítico, el número de individuos propagadores se reduce a cero, indicando la
+	extinción del rumor. Sin embargo, en el modelo SIRS, el número de individuos 
+	propagadores $I$ se estabiliza en un valor pequeño, pero no cero, lo que indica que
+	el rumor se vuelve endémico dentro de la población.
+	\item \textbf{Análisis de estabilidad}: Para proporcionar una base matemática a la
+	observación de la estabilidad en el modelo SIRS, se pueden calcular los puntos de
+	equilibrio. Un punto de equilibrio se encuentra cuando $\frac{dS}{dt} = 0$,
+	$\frac{dI}{dt} = 0$ y $\frac{dR}{dt} = 0$. Al resolver estas ecuaciones, podemos
+	demostrar la existencia de un punto de equilibrio donde $I$ no es igual a cero,
+	permitiendo al modelo SIRS captar la persistencia del rumor en la población.
+\end{enumerate}
+
+\vspace{-0.4cm}
+\begin{figure}[ht!]
+	\center
+	\includegraphics[width=0.49\textwidth]{SIRS-Phase.png}
+	\caption{\footnotesize{
+		Plano de fase del modelo SIRS, mostrando la existencia de un punto de equilibrio
+		donde $I\ne0$.
+	}}
+	\label{fig:SIRS-Phase}
+\end{figure}
+
+Este análisis es fundamental para comprender no solo la dinámica de propagación, 
+sino también la interacción entre el olvido y la transmisión. La capacidad de una 
+población para mantener un rumor en circulación, a pesar de las intervenciones, 
+subraya la importancia de estrategias efectivas para combatir la desinformación 
+en un entorno marcado por el constante flujo de información.
+
+%-----------------------------------------------------------------------------------
+\section{Modelo SIR-D: Estrategias de Contención y Desmentido}
+\subsection{Justificación de la Contención}
+
+En el contexto actual de la propagación de rumores y desinformación, es fundamental
+diseñar y aplicar estrategias efectivas para contener esta problemática. La
+proliferación de rumores puede tener efectos devastadores en la percepción pública y
+en la cohesión social, especialmente en momentos críticos como crisis sanitarias o
+eventos políticos. Por ello, una de las estrategias más efectivas es la campaña
+activa de desmentido, que se modela a través del parámetro $\mu$. 
+
+Este parámetro representa la tasa a la que la información falsa es desmentida o
+corregida en la población. Cuando se implementan adecuadamente, las campañas de
+desmentido pueden ayudar a reducir significativamente la cantidad de individuos que
+adoptan el rumor. El objetivo de tales campañas es doble: reducir la propagación del
+rumor y limitar el impacto negativo que la desinformación puede tener en la sociedad.
+Investigaciones han demostrado que la intervención oportuna con mensajes claros y
+coherentes puede desviar la atención pública de la desinformación, restableciendo la
+confianza en las fuentes de información oficiales. 
+
+A su vez, las campañas de desmentido no solo buscan frenar el rumor en cuestión;
+también contribuyen a mantener la cohesión social y la confianza en la información.
+No es suficiente simplemente desmentir un rumor; es fundamental proporcionar
+información verificable que resuene con el público y satisfaga su necesidad de
+entender el contexto de la situación.
+
+\subsection{Formulación de las EDOs para SIR-D}
+Las EDOs que describen el modelo SIR-D, incluyendo el efecto de la intervención a 
+través de la tasa de desmentido $\mu$, son las siguientes:
+
+\[
+	\begin{aligned}
+		\frac{dS}{dt} &= -\beta S I - \mu S \\
+		\frac{dI}{dt} &= \beta S I - \gamma I - \mu I \\
+		\frac{dR}{dt} &= \gamma I + \mu S + \mu I
+	\end{aligned}
+\]
+
+En estas ecuaciones:
+
+\begin{itemize}
+	\item $\mu$ es la tasa de desmentido, que modela la intervención activa destinada a 
+	reducir la propagación de rumores.
+\end{itemize}
+
+\vspace{-0.6cm}
+\begin{figure}[ht!]
+	\center
+	\includegraphics[width=0.49\textwidth]{SIR-D.png}
+	\caption{\footnotesize{
+		Modelo SIR de propagación y contención de rumores, $N=1000$, $I_0=1$, $\beta=0.3$,
+		$\gamma=0.1$, $\mu = 0.015$.
+	}}
+	\label{fig:SIR-Deny}
+\end{figure}
+
+Estas ecuaciones modelan la dinámica del sistema en función de la propagación del
+rumor, junto con la intervención mediante el desmentido, mostrando cómo estas 
+interacciones afectan a la población a lo largo del tiempo. 
+
+\subsection{Análisis de Resultados Numéricos}
+
+Para comprender mejor la efectividad de las estrategias de contención, es fundamental 
+realizar simulaciones que comparen las dinámicas del rumor con y sin intervención.
+
+\begin{enumerate}
+	\item \textbf{Simulación sin intervención}: Se simula el modelo SIR-D con $\mu = 0$,
+	equivalente a la simulación del modelo SIR. En este escenario, observaremos cómo un
+	rumor con $R^* > 1$ se puede propagar de manera efectiva en la población, mostrando
+	un incremento potencial en el número de individuos infectados $I$.
+	\item \textbf{Simulación con intervención}: Simulación del modelo SIR-D con valores 
+	de $\mu$ para evaluar la eficacia de diferentes tasas de desmentido. Se evidencia
+	cómo el aumento de $\mu$ contribuye a reducir la altura del pico de propagadores
+	$I_{max}$, lo cual representa una disminución en la propagación del rumor. Mediante
+	esta simulación, se podrá determinar el máximo beneficio de implementar diferentes
+	estrategias de desmentido, así como el tiempo requerido para que estas estrategias
+	tengan un impacto significativo en la reducción del número de infectados.
+\end{enumerate}
+
+A través de estos análisis y simulaciones, se obtendrán resultados valiosos sobre
+cómo las campañas de desmentido pueden ser implementadas eficazmente para minimizar
+el impacto negativo de la desinformación, contribuyendo a una mejor gestión de la
+crisis informativa en la sociedad. Este enfoque integral no solo ayudará a contener
+la propagación de rumores, sino que también fortalecerá la confianza de la población
+en fuentes de información confiables.
+
+%-----------------------------------------------------------------------------------
+\section{Análisis Numérico}
+\subsection{Justificación del Análisis Numérico}
+
+El análisis numérico es una herramienta fundamental para la comprensión y evaluación
+de modelos matemáticos complejos como los modelos SIR y SIRS que describen la
+propagación de rumores y la desinformación. Estos modelos se basan en EDOs que,
+aunque pueden ser expresadas analíticamente, suelen requerir métodos numéricos para
+su resolución efectiva, especialmente en escenarios donde los parámetros del sistema 
+pueden cambiar dinámicamente.
+
+La importancia este análisis radica en su capacidad para proporcionar soluciones 
+aproximadas cuando las soluciones exactas no son factibles o prácticas. En el
+contexto de los modelos SIR y SIRS, el comportamiento de la propagación de rumores es
+sensible a cambios en las tasas de infección, recuperación y olvido. Por lo tanto, un
+análisis numérico permite explorar cómo estos cambios afectan la dinámica de los
+compartimentos (susceptibles, infectados y recuperados), facilitando así la
+identificación de puntos de equilibrio y explicando la estabilidad de estos puntos.
+
+Además, el análisis numérico permite realizar simulaciones que visualizan el
+comportamiento del sistema a lo largo del tiempo, proporcionando información valiosa
+sobre la efectividad de las estrategias de contención basadas en la tasa de
+desmentido $\mu$. Estas simulaciones no solo ayudan a ilustrar el impacto de las
+intervenciones, sino que también destacan la importancia de las condiciones
+iniciales, lo que puede influir en la propagación del rumor.
+
+\subsection{Evaluación de la Condición del Modelo}
+
+La evaluación de la condición del modelo es un aspecto crucial que permite entender
+la sensibilidad de las soluciones del modelo SIRS a variaciones en sus parámetros. En
+este contexto, los parámetros más relevantes incluyen $\beta$ (tasa de infección), 
+$\gamma$ (tasa de recuperación), $\delta$ (tasa de olvido) y $\mu$ (tasa de
+desmetido). La robustez del modelo y la capacidad para prever el comportamiento de la
+propagación de rumores dependen en gran medida de la estabilidad de estos parámetros.
+
+Un análisis de sensibilidad permite identificar cómo cambios en los parámetros
+afectan las dinámicas entre los compartimentos de susceptibles, infectados y
+recuperados. Por ejemplo, pequeñas variaciones en $\beta$ pueden llevar a cambios
+drásticos en la propagación de un rumor, mientras que alteraciones en $\gamma$
+influyen en el tiempo que los individuos permanecen en el estado de propagadores. Por
+otro lado, la tasa de olvido $\delta$ también desempeña un papel crítico, ya que
+determina cuán rápido los recuperados regresan al estado de susceptibles, y
+finalmente la tasa de desmentido $\mu$ juega un papel crítico en la dinámica de
+contagio, pues un aumento en su valor implica una disminución del número de
+propagadores y una posterior recuperación de los susceptibles.
+
+La estabilidad del sistema se puede evaluar identificando los puntos de equilibrio.
+Un punto de equilibrio se encuentra estableciendo que las tasas de cambio son cero.
+Los análisis del comportamiento alrededor de estos puntos son cruciales para
+determinar si el sistema se encontrará en un estado estable o inestable. Esto es
+fundamental, ya que  la capacidad de una población para mantener un rumor activo o
+permitir su extinción dependerá de estas estadísticas. Una modificación significativa
+en cualquiera de los parámetros puede alterar los estados de equilibrio del sistema,
+generando escenarios en los que el rumor puede extinguirse o, por el contrario,
+mantenerse endémico. Por ello, es esencial evaluar las condiciones bajo las cuales el
+modelo mantiene su validez y cómo se comporta ante perturbaciones.
+
+Este análisis no solo proporciona información sobre la estabilidad del modelo en
+diversas condiciones, sino que también permite identificar posibles intervalos de
+valores para los parámetros que aseguran un funcionamiento efectivo del sistema. Este
+conocimiento es vital para la formulación de estrategias de intervención, ya que
+minimiza los riesgos de inexactitudes en las previsiones sobre la propagación de
+rumores y ayuda a establecer políticas adecuadas para su contención.
+
+\subsection{Comparación de Algoritmos Numéricos de Estimación}
+\subsubsection{Fundamentos y Comparación Gráfica}
+
+El análisis numérico es esencial para la resolución de las EDOs del modelo SIR en
+situaciones prácticas. Para ello, se pueden utilizar diferentes métodos de
+integración, cada uno con sus ventajas y limitaciones. En esta sección, comparamos
+tres algoritmos numéricos de estimación: el Método de Euler, el Método de Heun (Euler
+Mejorado) y el Método de Runge-Kutta de cuarto orden (RK4).
+
+\vfill
+
+\begin{figure}[ht!]
+	\center
+	\includegraphics[width=0.49\textwidth]{SIR-Euler.png}
+	\caption{\footnotesize{Gráfica comparativa del Método de Euler.
+		$N=1000$, $I_0=1$, $\beta=0.3$, $\gamma=0.1$, $h=4$
+	}}
+	\label{fig:met_euler}
+	\vspace{0.6cm}
+\end{figure}
+
+\begin{figure}[ht!]
+	\center
+	\includegraphics[width=0.49\textwidth]{SIR-Heun.png}
+	\caption{\footnotesize{Gráfica comparativa del Método de Euler Mejorado.
+		$N=1000$, $I_0=1$, $\beta=0.3$, $\gamma=0.1$, $h=4$
+	}}
+	\label{fig:met_heun}
+	\vspace{0.6cm}
+\end{figure}
+
+\begin{figure}[ht!]
+	\center
+	\includegraphics[width=0.49\textwidth]{SIR-RK4.png}
+	\caption{\footnotesize{Gráfica comparativa del Método de Runge-Kutta 4.
+		$N=1000$, $I_0=1$, $\beta=0.3$, $\gamma=0.1$, $h=4$
+	}}
+	\label{fig:met_rk4}
+	\vspace{0.6cm}
+\end{figure}
+
+\begin{itemize}
+	\item \textbf{Método de Euler}: Es el más simple y consiste en calcular el valor
+	siguiente de la variable en función de la pendiente en el punto actual. Si bien es
+	fácil de implementar, su precisión es limitada.
+	\item \textbf{Método de Euler Mejorado (Heun)}: Este método es una mejora del Método
+	de Euler, que calcula una pendiente promedio para obtener un valor más preciso.
+	\item \textbf{Método de Runge-Kutta de Orden 4 (RK4)}: Este método es más complejo,
+	pero ofrece una precisión significativamente mejor al utilizar varias pendientes
+	para determinar el siguiente valor.
+\end{itemize}
+
+\subsubsection{Análisis del Error}
+
+En la tabla siguiente se presentan los errores absolutos y relativos encontrados para
+cada método al estimar la solución del modelo SIR, utilizando un paso de tiempo $h$
+específico durante el pico de propagación:
+
+\begin{figure}[ht!]
+	\begin{center}
+		\begin{tabular}{|c|c|c|c|} \hline
+			Error		& Euler 	& Euler M.	& RK4		\\ \hline
+			$S_{Abs}$	& 21.3772	& 7.9691	& 0.1186	\\ \hline
+			$I_{Abs}$	& 85.0542	& 9.8399	& 0.2717	\\ \hline
+			$R_{Abs}$	& 63.6769	& 17.8090	& 0.3903	\\ \hline
+			$S_{Rel}$	& 0.2453	& 0.0914	& 0.0014	\\ \hline
+			$I_{Rel}$	& 0.8521	& 0.0986	& 0.0027	\\ \hline
+			$R_{Rel}$	& 0.0783	& 0.0219	& 0.0005	\\ \hline
+		\end{tabular}
+		\caption{Comparación de los errores cometidos por los métodos numéricos 
+		para un paso $h=4$ en $t_0=60$.}
+		\label{fig:num_error}
+	\end{center}
+\end{figure}
+
+Los resultados muestran claramente la jerarquía de precisión de los métodos. Mientras
+que el Método de Euler es fácil de implementar, los métodos más avanzados como Euler
+Mejorado y RK4 brindan resultados más precisos y son preferibles en aplicaciones
+donde la exactitud es crítica. La elección del método  adecuado dependerá del
+contexto del problema y de la necesidad de precisión frente a la simplicidad en la
+implementación.
+
+\subsubsection{Error hacia Adelante}
+
+El error hacia adelante se evalúa al comparar los valores estimados obtenidos por 
+los métodos de integración con los valores de referencia, que pueden ser analíticos 
+o aquellos generados por un método más preciso. En el contexto del modelo, un error
+hacia adelante elevado puede resultar en una subestimación o sobreestimación de la
+cantidad de individuos infectados $I$ y su posterior efecto en el número de 
+recuperados $R$.
+
+Este tipo de error es crítico durante las fases iniciales de la propagación del
+rumor, ya que el comportamiento de $I$ puede cambiar rápidamente. Por ejemplo, si el
+método de Euler se utiliza para calcular el número de infectados, puede llevar a 
+predicciones erróneas, especialmente en períodos donde la tasa de infección $\beta$
+es alta o cuando el número de propagadores aumenta rápidamente.
+
+\subsubsection{Error hacia Atrás}
+
+El error hacia atrás, por su parte, se refiere a la consistencia del método en su 
+predicción de estados anteriores. Este error puede ser significativo cuando se
+considera el impacto de la recuperación y el regreso a la susceptibilidad. Un método
+numérico que incurre en un alto error hacia atrás podría hacer que las trayectorias
+de $S$ e $I$ diverjan, lo que afectaría la precisión del modelo en la predicción de
+la dinámica del rumor en la población.
+
+En la práctica, los métodos como el de Runge-Kutta de cuarto orden (RK4) tienden a
+tener un error hacia atrás menor en comparación con métodos más simples, como el
+método de Euler. Esto es crucial en el modelo, donde la interconexión entre los
+compartimentos y la dinámica del rumor requieren un seguimiento preciso de cada uno
+de los estados.
+
+Al comparar los errores hacia adelante y hacia atrás de cada uno de los métodos
+aplicados, se espera observar que el RK4 no solo exhibe errores absolutos y relativos
+más bajos, sino que también presenta una mayor estabilidad en sus cálculos previos,
+lo cual es vital para obtener predicciones fiables en el comportamiento del rumor.
+
+Este análisis de errores es fundamental para optimizar la elección del método de 
+integración, asegurando que se elija el más adecuado para modelar la propagación de 
+rumores y la efectividad de las estrategias de contención en la práctica.
+
+\subsubsection{Orden de Convergencia y Complejidad Computacional}
+
+\begin{figure}[ht!]
+	\begin{center}
+		\begin{tabular}{|c|c|c|c|} \hline
+			Método		& Orden	& Costo	\\ \hline
+			Euler 		& 1		& Bajo	\\ \hline
+			Euler M.	& 2		& Medio	\\ \hline
+			RK4			& 4		& Alto	\\ \hline
+		\end{tabular}
+		\caption{Orden de convergencia y costo computacional de los métodos numéricos.}
+		\label{fig:num_conv}
+	\end{center}
+\end{figure}
+\vspace{-0.4cm}
+
+El orden de convergencia determina cómo se reduce el error de truncamiento cuando
+se reduce el paso de tiempo. Para confirmar esto numéricamente, se analizaría el
+error al reducir $h$ a $h/2$. Si Euler es usado y $h$ se reduce a la mitad, el error
+se reduce aproximadamente a la mitad. Para RK4, el error se reduce aproximadamente en
+$2^4 = 16$ veces. La alta velocidad de convergencia de RK4 significa que, para lograr
+una precisión dada (por ejemplo, $0.1$), RK4 podría usar un paso mucho mayor que
+Euler, ahorrando iteraciones.
+
+La complejidad computacional se mide en base al número de evaluaciones de la función
+$f(t, u)$ requeridas por iteración. Aunque RK4 requiere 4 evaluaciones de la función
+por paso (siendo 4 veces más costoso que Euler por iteración), su orden de
+convergencia $4$ permite usar un paso de tiempo mucho más grande.
+
+Para alcanzar alta precisión, RK4 es, con diferencia, el método más eficiente en
+términos de costo computacional total. Para problemas de baja precisión o si la
+función fuera muy simple, Euler Mejorado ofrece el mejor compromiso entre bajo costo
+por paso y una mejora sustancial en el orden de convergencia.
+
+%-----------------------------------------------------------------------------------
+\subsection{Métodos Numéricos para hallar Ceros}
+
+La identificación de los puntos de equilibrio en el modelo SIRS es fundamental para 
+comprender el comportamiento de la propagación de rumores. Dos objetivos
+significativos en este análisis son determinar la cantidad de susceptibles durante el
+pico de infectados y el momento preciso en que se produce ese pico. Para lograr esto,
+es esencial utilizar métodos numéricos que permitan hallar ceros en la ecuación que 
+representa el cambio en el número de infectados $\frac{dI}{dt}$.
+
+\subsection{Descripción de los Métodos}
+
+A continuación se presentan los métodos numéricos para hallar ceros que se emplearán:
+
+\begin{itemize}
+    \item \textbf{Método de Bisección}: Este es un método robusto que se basa en
+	encontrar un intervalo donde la función cambia de signo. Para el modelo, este
+	método será efectivo para encontrar la cantidad de susceptibles durante el pico de
+	infectados, ya que permite localizar el punto donde $\frac{dI}{dt} = 0$. El método
+	garantiza convergencia a la raíz dentro del intervalo, aunque puede ser más lento
+	que otros métodos, como el de Newton.
+    \item \textbf{Método de Newton}: Este método utiliza la derivada de la función
+	para encontrar raíces más rápidamente. En el contexto del modelo, se puede aplicar 
+    para determinar el momento en que se alcanza el pico de infectados. La
+	convergencia es generalmente muy rápida, pero depende de una buena estimación
+	inicial y del conocimiento claro de la función y su derivada. Si la elección
+	inicial está demasiado lejos de la raíz, el método puede no converger.
+    \item \textbf{Método de la Secante}: Similar al método de Newton, pero utiliza 
+    dos puntos para aproximar la derivada. Esto lo hace más fácil de implementar, ya
+	que no necesita información teórica adicional. Es útil para encontrar el momento
+	del pico, aunque su convergencia puede ser menos rápida que el método de Newton.
+    \item \textbf{Métodos Híbridos}: Se pudieran combinar los enfoques de bisección
+	y Newton para beneficiarse de la robustez de uno y la rapidez del otro. Esta 
+    metodología permite garantizar que haya un rango donde se encuentre la raíz 
+    y luego aplicar Newton para una convergencia rápida.
+\end{itemize}
+
+\subsubsection{Hallando la Cantidad de Susceptibles Durante el Pico}
+
+Para calcular la cantidad de susceptibles durante el pico de infecciones, se aplicará
+el método de bisección sobre la función $\frac{dI}{dt} = 0$. Este método permitirá
+determinar el valor de $S$ que corresponde al pico de $I$ en el modelo, lo que es
+crucial para la planificación de las intervenciones. La identificación precisa del
+pico de infectados permite a los responsables de las políticas diseñar estrategias de
+contención y desmentido más efectivas, asegurando que se reduzca el impacto de la
+desinformación.
+
+\begin{figure}[ht!]
+	\center
+	\includegraphics[width=0.49\textwidth]{bisection.png}
+	\caption{Método de Bisección para encontrar la cantidad de susceptibles en el
+		momento del pico.
+	}
+	\label{fig:bisection}
+\end{figure}
+\vspace{-0.4cm}
+
+\subsubsection{Hallando el Momento del Pico}
+
+Utilizando el método de Newton y el método de la secante, se determinará el momento
+exacto en el que se produce el pico de infectados. El método de Newton será
+particularmente útil en este análisis, dado que puede calcular rápidamente la raíz de
+$\frac{dI}{dt} = 0$ a partir de un inicio razonable, mientras que la secante
+proporciona una alternativa sin la necesidad de derivadas.
+
+\begin{figure}[ht!]
+	\center
+	\includegraphics[width=0.49\textwidth]{newton.png}
+	\includegraphics[width=0.49\textwidth]{secant.png}
+	\caption{Método de Newton y la Secante para hallar el pico.}
+	\label{fig:newton_secant}
+\end{figure}
+
+
+\subsubsection{Comparación Final de los Métodos}
+Finalmente, se llevará a cabo una comparación de la eficacia y eficiencia de cada uno
+de los métodos aplicados. Se considerarán aspectos como:
+
+\begin{figure}[ht!]
+	\begin{center}
+		\begin{tabular}{|c|c|c|} \hline
+			Método		& Convergencia	& Complejidad	\\ \hline
+			Bisección	& 1				& O(log(n))		\\ \hline
+			Newton 		& 2				& O(n)  		\\ \hline
+			Secante		& 1.618			& O(n)  		\\ \hline
+		\end{tabular}
+		\caption{Comparación de la eficiencia de los métodos numéricos para hallar ceros.}
+		\label{fig:meth_comp}
+	\end{center}
+\end{figure}
+
+Esta evaluación de métodos nos permitirá identificar qué enfoque es más apropiado
+para determinar la dinámica del modelo y la propagación de rumores, contribuyendo 
+a mejorar las estrategias de intervención y la gestión de desinformación. Estos 
+análisis no solo mejoran la comprensión del modelo, sino que también ofrecen 
+herramientas para valorar cómo aplicar estrategias efectivas de intervención.
+
+%-----------------------------------------------------------------------------------
+\subsection{Interpolación para la Estimación de Compartimentos}
+
+La interpolación es una herramienta valiosa para estimar el comportamiento de los 
+compartimentos $S$ (susceptibles), $I$ (infectados) y $R$ (recuperados) en el modelo
+a partir de datos discretos. Al trabajar con datos que representan la evolución de
+estos compartimentos a lo largo del tiempo, la interpolación permite generar valores
+intermedios, facilitando la visualización y análisis de la dinámica de propagación de
+rumores.
+
+\subsubsection{Métodos de Interpolación}
+
+\begin{enumerate}
+	\item \textbf{Interpolación con Matriz de Vandermonde}: La interpolación mediante la
+	matriz de Vandermonde establece un polinomio de interpolación que pasa por todos los
+	puntos de datos dados. Sin embargo, este método puede resultar en matrices mal
+	condicionadas, especialmente cuando se utilizan muchos puntos, causando
+	imprecisiones en los valores resultantes. Esto es particularmente problemático en
+	situaciones donde los valores están cercanos a cero o al límite superior de la
+	población, ya que las pequeñas perturbaciones pueden alterar significativamente 
+	los resultados.
+	\item \textbf{Interpolación de Lagrange}: El método de Lagrange también genera un
+	polinomio que pasa por todos los puntos de datos, pero puede ser ineficiente al
+	agregar nuevos puntos, ya que toda la interpolación debe recalcularse desde el
+	principio. Al igual que el método de Vandermonde, su uso en valores cercanos a los
+	límites puede llevar a inexactitudes, ya que el polinomio puede oscilar
+	significativamente en dichos intervalos.
+	\item \textbf{Interpolación de Newton}: La interpolación de Newton es similar,
+	proporcionando un polinomio que pasa por los puntos dados, pero esta técnica tiene
+	la ventaja de permitir la adición de nuevos puntos sin necesidad de recalcular todo
+	el polinomio. Sin embargo, al igual que los métodos anteriores, puede enfrentar
+	desafíos en la precisión alrededor de los límites, lo que puede hacer que los
+	resultados no sean confiables en puntos cercanos a extrema de la escala.
+	\item \textbf{Interpolación por Partes con Splines}: La interpolación por partes
+	usando splines cúbicos es una alternativa más robusta, que evita algunas de las
+	oscilaciones asociadas con polinomios de alto grado. Al utilizar polinomios
+	cúbicos en segmentos, se garantizan transiciones suaves entre los puntos de datos,
+	lo que permite una representación más precisa del comportamiento de los
+	compartimentos. Además, los splines son menos sensibles a errores en los extremos,
+	lo que los hace más fiables para valores cercanos a cero o al máximo poblacional.
+\end{enumerate}
+
+\begin{figure}[ht!]
+	\center
+	\includegraphics[width=0.49\textwidth]{interpolation.png}
+	\caption{Comparación entre valores reales e interpolados.}
+	\label{fig:interpolation}
+\end{figure}
+
+A través de la interpolación, se pueden estimar trayectorias de los compartimentos 
+del modelo SIRS con una aproximación que permite entender mejor la dinámica de la 
+propagación de rumores. Sin embargo, es crucial ser consciente de las limitaciones 
+y posibles imprecisiones asociadas con cada método, especialmente en los extremos del 
+rango de valores. La elección del método de interpolación adecuado, como splines, 
+puede contribuir a una representación más precisa y útil para la administración de 
+rumores y desinformación.
+
+La interpolación con Matriz de Vandermonde se basa en la construcción de un polinomio
+que pasa por todos los puntos dados. Sin embargo, al utilizar varios puntos,
+especialmente en situaciones donde los valores son equidistantes, el polinomio
+resultante tiende a oscilar considerablemente, lo que provoca que se aleje de la
+función original al moverse hacia el infinito. Este comportamiento puede llevar a
+inexactitudes significativas en la interpolación, ya que el método no logra capturar
+el comportamiento adecuado de la función en los extremos.
+
+Las interpolaciones de Lagrange y Newton proporcionan un polinomio que se ajusta a los
+puntos de datos, pero también demuestran el efecto de Runge, donde la oscilación en
+los extremos puede ser bastante pronunciada. Aunque estos métodos son más precisos en
+el intento de aproximar la función en puntos intermedios, la interpolación se vuelve
+menos confiable cuando los puntos están equidistantes. Este fenómeno destaca la
+importancia de cómo se seleccionan los puntos de interpolación.
+
+La interpolación por Spline Cúbico, frente a los métodos anteriores, demuestra ser
+mucho más efectiva en la representación de la función. Al utilizar polinomios
+cúbicos segmentados, el spline asegura una transición suave entre los puntos sin 
+oscilar erráticamente. Esto permite que el método se aproxime con precisión a la 
+función original, logrando buenos resultados, especialmente en intervalos críticos. 
+Además, los splines minimizan las oscilaciones en los extremos, lo que resulta en 
+una representación más fiel del comportamiento general de la función.
+
+El análisis de la interpolación revela que, aunque existen varios métodos, las 
+diferencias en su comportamiento pueden ser significativas. La interpolación 
+mediante Vandermonde a menudo lleva a inexactitudes en puntos extremos, mientras 
+que Lagrange y Newton enfrentan problemas de oscilación. En contraste, la 
+interpolación por splines cúbicos se presenta como una opción superior, 
+proporcionando una representación precisa y suave de la función a lo largo de los 
+valores interpolados. Esta comparación subraya la importancia de seleccionar el 
+método adecuado según el contexto y los requisitos específicos de precisión en
+el análisis numérico.
+
+Cabe destacar además que estos métodos de interpolación, aunque útiles para estimar
+valores dentro del intervalo de los datos proporcionados, no son eficientes para
+evaluar valores fuera de este intervalo. Esta limitación puede llevar a
+comportamientos erráticos, especialmente con métodos como el de Vandermonde y
+Lagrange, donde la extrapolación puede resultar en oscilaciones significativas y
+predicciones imprecisas. En particular, a medida que nos alejamos del rango de
+interpolación, es probable que los valores estimados sean poco confiables, lo que
+subraya la importancia de tener cautela al emplear estas técnicas para
+extrapolaciones ya que pueden distorsionar la representación de la función original.
+
+%===================================================================================
+\label{end}
+\end{document}
+%===================================================================================
